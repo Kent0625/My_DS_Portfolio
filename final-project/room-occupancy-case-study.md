@@ -1,6 +1,5 @@
 ---
 title: "Can 100 labeled readings teach a network when a room is occupied?"
-slug: room-occupancy-case-study
 ---
 
 # Can 100 labeled readings teach a network when a room is occupied?
