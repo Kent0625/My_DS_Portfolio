@@ -15,6 +15,12 @@ project:
     - title: "Blog Posts"
       children:
         - file: projects/05_weight_space_programming.md
+    - title: "Deep Learning Final Project"
+      children:
+        - file: final-project/room-occupancy-case-study.md
+          title: "Room Occupancy Case Study"
+        - file: final-project/room_occupancy.ipynb
+          title: "Executed Notebook"
     - title: "Laboratory Activities"
       children:
         - file: projects/cnn-schedules.md

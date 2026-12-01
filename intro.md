@@ -182,6 +182,12 @@
 
 ---
 
+## Deep Learning Final Project
+
+Can 100 labeled sensor readings teach a neural network when a room is occupied? This case study compares learned weights with a light-and-CO₂ rule and counts the false alarms and missed detections on held-out days. [Read the room occupancy case study](./final-project/room-occupancy-case-study.md).
+
+---
+
 (deep-learning-labs)=
 ## Deep Learning Laboratory Activities
 
