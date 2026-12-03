@@ -17,9 +17,9 @@ project:
         - file: projects/05_weight_space_programming.md
     - title: "Deep Learning Final Project"
       children:
-        - file: final-project/room-occupancy-case-study.md
-          title: "Room Occupancy Case Study"
-        - file: final-project/room_occupancy.ipynb
+        - file: final-project/eeye-case-study.md
+          title: "E-Eye Pupil Localization"
+        - file: final-project/eeye_pupil_localization.ipynb
           title: "Executed Notebook"
     - title: "Laboratory Activities"
       children:
@@ -43,3 +43,4 @@ site:
     style: assets/custom.css
     favicon: assets/favicon.svg
     logo_text: "Kent John Macalam"
+

@@ -184,7 +184,7 @@
 
 ## Deep Learning Final Project
 
-Can 100 labeled sensor readings teach a neural network when a room is occupied? This case study compares learned weights with a light-and-CO₂ rule and counts the false alarms and missed detections on held-out days. [Read the room occupancy case study](./final-project/room-occupancy-case-study.md).
+Can programming a pupil-shaped pattern into a CNN help it locate the center of an eye? This E-Eye experiment compares four methods on people held out of training. [Read the E-Eye case study](./final-project/eeye-case-study.md).
 
 ---
 
