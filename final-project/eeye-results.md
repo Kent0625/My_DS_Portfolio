@@ -3,7 +3,7 @@
 | Method | Test MAE (D) | Within 0.50 D |
 | --- | ---: | ---: |
 | Five structured features alone | 1.4695 | 37.98% |
-| Five features plus written image filter | 0.9403 | 32.69% |
+| **Five features + programmed weights (hand-designed image filter)** | 0.9403 | 32.69% |
 | Five features plus random filter (range across three seeds) | 1.4685–1.4726 | 34.13–37.98% |
 | Saved SimpleCNN + MLP, five features | 0.3163 | 80.05% |
 | Saved SimpleCNN + MLP, seven features including crescent slope | 0.2528 | 84.13% |
@@ -28,7 +28,7 @@ We retained the original five structured features, ridge penalty of 1, three ran
 | Input to ridge regression | Mean MAE (D) | Mean within 0.50 D |
 | --- | ---: | ---: |
 | Structured features alone | 1.544 | 35.28% |
-| Structured plus hand-designed filter | 1.053 | 29.52% |
+| **Structured features + programmed weights (hand-designed image filter)** | 1.053 | 29.52% |
 | Structured plus random filter, seed 7 | 1.542 | 34.60% |
 | Structured plus random filter, seed 19 | 1.535 | 32.79% |
 | Structured plus random filter, seed 43 | 1.541 | 35.26% |
