@@ -43,6 +43,27 @@ For E-Eye, this result justifies testing the filter as an additional input to th
 - Takehi and colleagues, [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/).
 - The fusion reference uses Keras. The comparison uses OpenCV, NumPy, pandas and scikit-learn. [Keras](https://keras.io/) · [OpenCV](https://opencv.org/) · [NumPy](https://numpy.org/) · [pandas](https://pandas.pydata.org/) · [scikit-learn](https://scikit-learn.org/).
 
+
+## Filter provenance and expanded held-out test
+
+The filter is **hand-designed and implemented in LLM-assisted code**. Its definition is explicit: start with a 16 × 16 array of ones, set the upper eight rows to −1, and normalize to unit Euclidean norm. That gives upper weights of −1/16 and lower weights of +1/16. The original implementation provides no separate experiment in which an LLM independently discovered these weights.
+
+We retained the original five structured features, ridge penalty of 1, three random-filter seeds (7, 19, 43), resize procedure and tolerance. In each of 14 folds, every sequence derived from one base image was held out. Standardization and the regression readout were fit on the other 13 bases only. Each of the 3,000 sequences was scored once per method. The table gives each base image equal weight.
+
+| Input to ridge regression | Mean MAE (D) | Mean within 0.50 D |
+| --- | ---: | ---: |
+| Structured features alone | 1.544 | 35.28% |
+| Structured plus hand-designed filter | 1.053 | 29.52% |
+| Structured plus random filter, seed 7 | 1.542 | 34.60% |
+| Structured plus random filter, seed 19 | 1.535 | 32.79% |
+| Structured plus random filter, seed 43 | 1.541 | 35.26% |
+
+Against the structured baseline, the hand-designed filter reduced MAE on **all 14 base images**. Its per-base reduction ranged from 0.243 to 0.677 D. Half-diopter accuracy fell on 12 bases, tied on one and rose on one. The effect on average error therefore extends beyond the original two test bases, while the tolerance trade-off persists.
+
+This retrospective check expands held-out coverage within the existing simulator corpus. The original two-base results were already known when the check was planned. Independent acquisition of additional base images would provide a prospective test. The saved CNN–MLP scores belong to the original split. A paired CNN–MLP comparison with and without this filter, followed by independent device recordings with reference measurements, remains future work.
+
+[Per-base results (CSV)](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_grouped_results.csv) · [Reproduction script](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_grouped_comparison.py).
+
 ## Weekly submission record
 
 This phase narrative is reconstructed from the project artifacts. The group still needs to record the week or meeting date, contributors, discussion and decisions, and complete its Phase 5 peer evaluation using the course process.

@@ -12,6 +12,11 @@ Part 3’s SimpleCNN encoder has four 3 × 3 convolution blocks with 32, 64, 128
 
 The capstone trains SimpleCNN with Adam, learning rate 0.001, MAE loss, batches of 16, and early stopping on validation loss with patience 6. The standard configuration allows up to 34 epochs. This case study reuses the saved fusion predictions. The new experiment trains the ridge readouts on the same capstone split.
 
+
+## Filter provenance
+
+The filter is **hand-designed and implemented in LLM-assisted code**. Its definition is explicit: start with a 16 × 16 array of ones, set the upper eight rows to −1, and normalize to unit Euclidean norm. That gives upper weights of −1/16 and lower weights of +1/16. The original implementation provides no separate experiment in which an LLM independently discovered these weights.
+
 ## Weekly submission record
 
 This phase narrative is reconstructed from the project artifacts. The group still needs to record the week or meeting date, contributors, discussion and decisions, and complete its Phase 3 peer evaluation using the course process.
