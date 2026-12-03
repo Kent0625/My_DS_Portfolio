@@ -4,7 +4,11 @@ E-Eye’s simulator renders the bright crescent on different sides of the pupil 
 
 [Open the capstone experiment notebook](./eeye_part3.ipynb).
 
-## Data and experiment
+## Objectives
+
+Measure the contribution of a written crescent filter against structured features alone, random filters, and the capstone’s deep learning benchmark. Compare MAE and half-diopter accuracy on the same held-out sequences.
+
+## Methodology
 
 The capstone’s `E-Eye_Part3_CNN_MLP.ipynb` combines an image branch with a structured-feature branch to estimate spherical equivalent in diopters (D). Its `GROUNDED_DATA.csv` contains 59 measurement rows and has no spherical-equivalent target column. The labeled experiment uses `simulation_output1/data.csv` and its 15,000 generated frames. The saved split assigns 10 base images to training (2,138 sequences), two to validation (446), and two to testing (416).
 
@@ -20,8 +24,25 @@ To test a directly written image weight pattern, we resized each frame to 16 × 
 | Saved SimpleCNN + MLP, five features | 0.3163 | 80.05% |
 | Saved SimpleCNN + MLP, seven features including crescent slope | 0.2528 | 84.13% |
 
-## What the comparison establishes
+## Conclusion and reflection
 
 **The programmed weights capture a useful cue in the simulator.** They reduced mean absolute error by about 36% relative to the five measurements alone and outperformed all three random filters on that metric. The half-diopter hit rate fell by 5.29 percentage points. The comparison therefore supports using the filter as an interpretable feature. Whether adding it to the full CNN–MLP improves that model remains an open question. The simulator explicitly renders the cue, and only two base images contributed to the test set.
 
-Method inspiration: [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/).
+For E-Eye, this result justifies testing the filter as an additional input to the fusion model. It also illustrates why reporting both error magnitude and threshold accuracy matters for a screening-oriented project.
+
+## Presentation outline
+
+1. **Problem.** Show how the bright crescent varies across E-Eye’s simulated pupil images.
+2. **Experiment.** Draw the positive and negative halves of the written filter. Explain why the random controls have the same norm.
+3. **Evidence.** Present the held-out results table and the opposing changes in MAE and half-diopter accuracy.
+4. **Takeaway.** The filter captures a simulated optical cue. The seven-feature CNN–MLP remains the strongest benchmark. Testing a hybrid on independent device recordings is the next research question.
+
+## References and code repository
+
+- E-Eye capstone, Part 3. Source materials are `E-Eye_Part3_CNN_MLP.ipynb`, `GROUNDED_DATA.csv`, the simulation output, and the saved split and prediction files. [Executed analysis](./eeye_part3.ipynb) · [Project files and analysis script](https://github.com/Kent0625/My_DS_Portfolio/tree/main/final-project).
+- Takehi and colleagues, [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/).
+- The fusion reference uses Keras. The comparison uses OpenCV, NumPy, pandas and scikit-learn. [Keras](https://keras.io/) · [OpenCV](https://opencv.org/) · [NumPy](https://numpy.org/) · [pandas](https://pandas.pydata.org/) · [scikit-learn](https://scikit-learn.org/).
+
+## Weekly submission record
+
+This phase narrative is reconstructed from the project artifacts. The group still needs to record the week or meeting date, contributors, discussion and decisions, and complete its Phase 5 peer evaluation using the course process.

@@ -17,10 +17,19 @@ project:
         - file: projects/05_weight_space_programming.md
     - title: "Deep Learning Final Project"
       children:
+        - file: final-project/eeye-proposal.md
+          title: "Phase 1 · Project proposal"
+        - file: final-project/eeye-data.md
+          title: "Phase 2 · Data and preprocessing"
+        - file: final-project/eeye-design.md
+          title: "Phase 3 · Model design and initial experiments"
+        - file: final-project/eeye-results.md
+          title: "Phase 4 · Results and discussion"
         - file: final-project/eeye-case-study.md
-          title: "Weight-Space Programming for E-Eye"
-        - file: final-project/eeye_part3.ipynb
-          title: "Executed Notebook"
+          title: "Phase 5 · Final report and presentation"
+          children:
+            - file: final-project/eeye_part3.ipynb
+              title: "Executed capstone notebook"
     - title: "Laboratory Activities"
       children:
         - file: projects/cnn-schedules.md
