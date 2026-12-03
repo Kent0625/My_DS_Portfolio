@@ -184,7 +184,7 @@
 
 ## Deep Learning Final Project
 
-Can programming a pupil-shaped pattern into a CNN help it locate the center of an eye? This E-Eye experiment compares four methods on people held out of training. [Read the E-Eye case study](./final-project/eeye-case-study.md).
+Does encoding E-Eye’s crescent pattern into image weights improve estimates of simulated refractive error? [Read the E-Eye capstone study](./final-project/eeye-case-study.md).
 
 ---
 

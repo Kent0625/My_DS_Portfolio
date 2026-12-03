@@ -18,8 +18,8 @@ project:
     - title: "Deep Learning Final Project"
       children:
         - file: final-project/eeye-case-study.md
-          title: "E-Eye Pupil Localization"
-        - file: final-project/eeye_pupil_localization.ipynb
+          title: "Weight-Space Programming for E-Eye"
+        - file: final-project/eeye_part3.ipynb
           title: "Executed Notebook"
     - title: "Laboratory Activities"
       children:
@@ -43,4 +43,5 @@ site:
     style: assets/custom.css
     favicon: assets/favicon.svg
     logo_text: "Kent John Macalam"
+
 
