@@ -1,84 +1,35 @@
-# Does weight-space programming help E-Eye estimate refractive error?
+# Does a programmed spatial filter improve E-Eye?
 
-E-Eye’s simulator renders the bright crescent on different sides of the pupil depending on refractive direction. If this optical cue carries information beyond the capstone’s five structured measurements, a neuron with positive weights below the image center and negative weights above it should reduce error more than an equally sized random neuron. The experiment writes those image weights directly and learns only the downstream regression coefficients.
+**A hand-designed brightness filter improved the historical ridge model on every saved base-image fold. A new grouped simulation did not establish an additional benefit inside a CNN–MLP.** These results answer different engineering questions. The ridge readout gains access to spatial information it otherwise lacks. A CNN already has access to the pixels.
 
-[Open the capstone experiment notebook](./eeye_part3.ipynb).
+## Research question and approach
 
-## Objectives
+E-Eye estimates spherical equivalent, $SE=S+C/2$, from eye imagery and available measurements, where $S$ is sphere and $C$ is cylinder in diopters. The experiments use generated targets. The proposed optical cue is the difference in brightness between the upper and lower image halves. Assigning a neuron positive weights below the midline and equal negative weights above it implements this cue directly.
 
-Measure the contribution of a written crescent filter against structured features alone, random filters, and the capstone’s deep learning benchmark. Compare MAE and half-diopter accuracy on the same held-out sequences.
+The original five-frame study used simulated sequences and five or seven structured measurements. Its two test base eyes were examined before a retrospective 14-base analysis. We reaggregated its saved scores and inspected the executed comparison notebook. For a separate reproducible experiment, we used the author's single-frame EPR simulation from 22 eye backgrounds belonging to 11 participants. Its structured inputs are pixel descriptors. New folds keep both eyes and all renderings of each test participant together. The two corpora have different sensors, feature definitions and model budgets. [Data and preprocessing](./eeye-data.md) · [Historical notebook](./eeye_part3.ipynb)
 
-## Methodology
+The companion CNN embeds a resized image, an MLP embeds the descriptors and a regression head combines them. The additional branch is a 256-coefficient spatial projection. The random control shuffles precisely the same positive and negative values. We also varied whether they train, compared He and Xavier starts, varied training size, challenged capture conditions and tested a pretrained encoder. Three optimization seeds share partitions and matched model conditions. Checkpoints are selected on inner validation participants. [Model design](./eeye-design.md) · [Research references](./research/LITERATURE.md)
 
-The capstone’s `E-Eye_Part3_CNN_MLP.ipynb` combines an image branch with a structured-feature branch to estimate spherical equivalent in diopters (D). Its `GROUNDED_DATA.csv` contains 59 measurement rows and has no spherical-equivalent target column. The labeled experiment uses `simulation_output1/data.csv` and its 15,000 generated frames. The saved split assigns 10 base images to training (2,138 sequences), two to validation (446), and two to testing (416).
+## Findings
 
-To test a directly written image weight pattern, we resized each frame to 16 × 16 and assigned positive weights to its bottom half and negative weights to its top half. The simulator encodes refractive direction through crescent brightness. We averaged the filter response over five frames and added it to the five capstone features (working distance, pupil diameter mean and variance, and brightness mean and variance). Each comparison used the same training-only standardization and ridge regression. Three random filters were centered and scaled to the same norm. The full CNN–MLP rows below use the capstone’s saved test predictions.
+|Evidence and evaluation unit|Result|Interpretation|
+|---|---|---|
+|Historical ridge, 14 archived base folds|Programmed minus structured-only MAE −0.491 D, 95% paired interval [−0.553, −0.425]; within-0.50 D fell 5.76 percentage points|The filter supplies useful simulator information for average error, with a tolerance trade-off.|
+|Historical CNN–MLP, original two-base test split|Seven-feature MAE 0.2528 D appears in saved notebook output. The published 84.13% within 0.50 D lacks a traceable calculation in that notebook.|The MAE can be traced. Independent verification of both metrics requires row-level predictions.|
+|Companion CNN–MLP, 11 participant folds|Fixed programmed minus matched random MAE −0.021 D, 95% paired interval [−0.142, +0.078]. Against plain fusion the difference was +0.007 D.|Additional predictive value remains inconclusive. The filter lowered fold MAE on five people versus random.|
+|Four-block CNN–MLP reconstruction, two companion test participants|Five-seed MAEs were 0.733 D plain, 0.752 D random, 0.785 D programmed.|The larger network also showed no mean benefit on this split.|
+|Trainable initialization, same companion architecture|Programmed 0.673 D, matched random 0.564 D, He 0.497 D, Xavier 0.513 D|Programming did not improve the mean held-out result under this budget.|
+|Sample-size and capture studies|The ordering changed with subset size. A 10% decrease in gain increased fixed-program MAE by 0.039 D on average.|Sample efficiency and acquisition robustness are conditional on training people and the renderer.|
+|Three-model ensemble|MAE 0.528 D. Rates within 0.25, 0.50 and 1.00 D were 28.24%, 56.20% and 86.36%.|Seed disagreement correlated weakly with absolute error. Clinical uncertainty calibration remains open.|
 
-## Held-out results
+Intervals resample paired groups after averaging seeds. There are few groups and the training partitions overlap. The original frames and individual synthetic renderings do not provide thousands of independent tests. Loss curves, predictions, residuals, fold comparisons, sample-size curves and CPU timing appear in [Results and discussion](./eeye-results.md).
 
-| Method | Test MAE (D) | Within 0.50 D |
-| --- | ---: | ---: |
-| Five structured features alone | 1.4695 | 37.98% |
-| **Five features + programmed weights (hand-designed image filter)** | 0.9403 | 32.69% |
-| Five features plus random filter (range across three seeds) | 1.4685–1.4726 | 34.13–37.98% |
-| Saved SimpleCNN + MLP, five features | 0.3163 | 80.05% |
-| Saved SimpleCNN + MLP, seven features including crescent slope | 0.2528 | 84.13% |
+## Reflection and next experiment
 
-## Conclusion and reflection
+The negative control changed the scientific interpretation. The archived ridge effect is large and consistent, but attributing that benefit to initializing a deep network would conflate a new input with a different starting point. The comparison inside fusion gives a more limited result. Its uncertainty still allows modest gains and losses. A defensible next experiment is to recover the original Part 3 simulator and predictions, audit how slope and distance were generated, then run the locked CNN controls on the five-frame corpus. Prospective evaluation requires new consented participants, measured acquisition variation and paired clinical refractions.
 
-**The programmed weights capture a useful cue in the simulator.** They reduced mean absolute error by about 36% relative to the five measurements alone and outperformed all three random filters on that metric. The half-diopter hit rate fell by 5.29 percentage points. The comparison therefore supports using the filter as an interpretable feature. Whether adding it to the full CNN–MLP improves that model remains an open question. The simulator explicitly renders the cue, and only two base images contributed to the test set.
+The one-thread export and benchmark establish CPU execution on the tested x86 host. Real-time acquisition, Raspberry Pi performance and diagnostic effectiveness remain unverified. [Limitations and AI disclosure](./research/LIMITATIONS.md)
 
-For E-Eye, this result justifies testing the filter as an additional input to the fusion model. It also illustrates why reporting both error magnitude and threshold accuracy matters for a screening-oriented project.
+## Reproducibility and authorship
 
-## Presentation outline
-
-1. **Problem.** Show how the bright crescent varies across E-Eye’s simulated pupil images.
-2. **Experiment.** Draw the positive and negative halves of the written filter. Explain why the random controls have the same norm.
-3. **Evidence.** Present the held-out results table and the opposing changes in MAE and half-diopter accuracy.
-4. **Takeaway.** The filter captures a simulated optical cue. The seven-feature CNN–MLP remains the strongest benchmark. Testing a hybrid on independent device recordings is the next research question.
-
-## References and code repository
-
-- E-Eye capstone, Part 3. Source materials are `E-Eye_Part3_CNN_MLP.ipynb`, `GROUNDED_DATA.csv`, the simulation output, and the saved split and prediction files. [Executed analysis](./eeye_part3.ipynb) · [Project files and analysis script](https://github.com/Kent0625/My_DS_Portfolio/tree/main/final-project).
-- Takehi and colleagues, [Sparks of Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/).
-- The fusion reference uses Keras. The comparison uses OpenCV, NumPy, pandas and scikit-learn. [Keras](https://keras.io/) · [OpenCV](https://opencv.org/) · [NumPy](https://numpy.org/) · [pandas](https://pandas.pydata.org/) · [scikit-learn](https://scikit-learn.org/).
-
-
-## Filter provenance and expanded held-out test
-
-The filter is **hand-designed and implemented in LLM-assisted code**. Its definition is explicit: start with a 16 × 16 array of ones, set the upper eight rows to −1, and normalize to unit Euclidean norm. That gives upper weights of −1/16 and lower weights of +1/16. The original implementation provides no separate experiment in which an LLM independently discovered these weights.
-
-We retained the original five structured features, ridge penalty of 1, three random-filter seeds (7, 19, 43), resize procedure and tolerance. In each of 14 folds, every sequence derived from one base image was held out. Standardization and the regression readout were fit on the other 13 bases only. Each of the 3,000 sequences was scored once per method. The table gives each base image equal weight.
-
-| Input to ridge regression | Mean MAE (D) | Mean within 0.50 D |
-| --- | ---: | ---: |
-| Structured features alone | 1.544 | 35.28% |
-| **Structured features + programmed weights (hand-designed image filter)** | 1.053 | 29.52% |
-| Structured plus random filter, seed 7 | 1.542 | 34.60% |
-| Structured plus random filter, seed 19 | 1.535 | 32.79% |
-| Structured plus random filter, seed 43 | 1.541 | 35.26% |
-
-Against the structured baseline, the hand-designed filter reduced MAE on **all 14 base images**. Its per-base reduction ranged from 0.243 to 0.677 D. Half-diopter accuracy fell on 12 bases, tied on one and rose on one. The effect on average error therefore extends beyond the original two test bases, while the tolerance trade-off persists.
-
-This retrospective check expands held-out coverage within the existing simulator corpus. The original two-base results were already known when the check was planned. Independent acquisition of additional base images would provide a prospective test. The saved CNN–MLP scores belong to the original split. A paired CNN–MLP comparison with and without this filter, followed by independent device recordings with reference measurements, remains future work.
-
-[Per-base results (CSV)](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_grouped_results.csv) · [Reproduction script](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_grouped_comparison.py).
-
-
-## Does the starting weight pattern still matter after ten epochs?
-
-This experiment trains a small fusion network on 2,138 simulated sequences and evaluates the same 446 validation sequences from two separate base images after each epoch. A trainable linear image filter receives the mean of five 16 × 16 grayscale frames. Its output joins the five standardized measurements in a 32-unit ReLU regression head. We change only the starting image weights. The head initialization and batch order are paired across methods for seeds 7, 19 and 43. All weights train with Adam (0.001), batch size 32, and mean absolute error loss.
-
-| Image-filter initialization | Initial validation accuracy | Validation accuracy after 10 epochs | Final validation loss (MAE) |
-| --- | ---: | ---: | ---: |
-| He normal | 34.90% | 43.72% ± 0.45 pp | 0.781 D |
-| Xavier normal | 34.90% | 44.25% ± 0.72 pp | 0.776 D |
-| Hand-designed programmed weights | 34.68% | 43.57% ± 1.91 pp | 0.770 D |
-
-Accuracy counts estimates within 0.50 D of the simulated target. Values are means across three seeds. The ± values and shaded bands show one sample standard deviation across seeds. Epoch zero is before the first optimizer update.
-
-![Validation accuracy and mean absolute error by epoch for He, Xavier, and the hand-designed initialization](./eeye-epochs.svg)
-
-**Conclusion.** The programmed filter had the lowest average final error, by 0.006 D versus Xavier, while Xavier had the highest half-diopter accuracy, by 0.67 percentage points versus the programmed filter. These gaps are small relative to seed variation. The programmed pattern encoded a useful feature in the earlier fixed-filter experiment, but this ten-epoch comparison gives no clear overall advantage for using it as an initialization in this compact network. This experiment leaves the original full CNN–MLP comparison open.
-
-[Per-seed epoch results](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_epochs.csv) · [Training script](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_epochs.py).
+The original notebook and CSVs are preserved. New code, splits, configuration, per-run and per-row outputs, statistical summaries and figure generation are documented in the reproduction guide. OpenAI Codex assisted with code, analysis, execution, literature checks and writing. The filter pattern was hand-designed. This report makes no claim about individual team contributions. [Reproduction guide](./research/README.md) · [Audit](./research/RESEARCH_AUDIT.md) · [Experiment log](./research/EXPERIMENT_LOG.md)

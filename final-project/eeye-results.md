@@ -1,62 +1,97 @@
-# What improved on the held-out base images?
+# Results on held-out base images and participants
 
-| Method | Test MAE (D) | Within 0.50 D |
-| --- | ---: | ---: |
-| Five structured features alone | 1.4695 | 37.98% |
-| **Five features + programmed weights (hand-designed image filter)** | 0.9403 | 32.69% |
-| Five features plus random filter (range across three seeds) | 1.4685–1.4726 | 34.13–37.98% |
-| Saved SimpleCNN + MLP, five features | 0.3163 | 80.05% |
-| Saved SimpleCNN + MLP, seven features including crescent slope | 0.2528 | 84.13% |
+## Historical evidence
 
-## Phase narrative
+|Part 3 result|MAE (D)|Within 0.50 D|Evidence|
+|---|---:|---:|---|
+|Five features, ridge, two test bases|1.4695|37.98%|Saved notebook output|
+|Five features plus programmed filter, ridge|0.9403|32.69%|Saved notebook output|
+|Five features plus random filter, ridge|1.4685–1.4726|34.13–37.98%|Saved notebook output across three filters|
+|Five-feature SimpleCNN–MLP|0.3163|80.05%|MAE printed in archive; rate reported in text only|
+|Seven-feature SimpleCNN–MLP|0.2528|84.13%|MAE printed in archive; rate reported in text only|
 
-Adding the written filter lowered MAE by 0.5292 D. Adding a random filter produced almost the same MAE as the five features alone. That supports the choice of a vertical brightness pattern for this simulator. The fraction within half a diopter fell by 5.29 percentage points, however. A lower average error can coexist with fewer predictions inside a fixed tolerance.
+In the archived leave-one-base-out ridge comparison the programmed filter lowered MAE on all 14 bases. The equal-base average changed from 1.544 to 1.053 D, a paired change of −0.491 D (descriptive 95% base bootstrap interval −0.553 to −0.425). The fraction within half a diopter fell from 35.28% to 29.52%. Reducing the size of large errors can lower MAE even if fewer predictions meet a fixed tolerance. The chronological order matters. The original test bases had already been examined before the 14-fold analysis.
 
-The filter design and ridge penalty were held fixed across comparisons. The three seeds test sensitivity to random filter choice. They do not represent a hyperparameter search. The seven-feature fusion model, which includes crescent-slope measurements, had the lowest MAE and the highest half-diopter accuracy.
+```{figure} ./research/figures/archive_folds.svg
+:alt: Each point is the saved held-out MAE for one historical base. Lines connect matching methods across the 14 file numbers.
 
-## Challenge and possible improvement
+Each point is the saved held-out MAE for one historical base. Lines connect matching methods across the 14 file numbers.
+```
 
-All 416 test sequences come from two base images, and the simulator explicitly renders the crescent cue. A follow-up could add the written feature to the full fusion model, choose settings on validation images, and compare with the unchanged fusion model on additional held-out base eyes. Device recordings paired with independent reference measurements would address transfer to real eyes.
+The earlier experiment on initialization used a trainable linear image projection and MLP, without a CNN. After ten epochs its three-seed validation MAEs were 0.781 D (He), 0.776 D (Xavier) and 0.770 D (programmed). Corresponding within-0.50 D rates were 43.72%, 44.25% and 43.57%. These small differences depend on seed and endpoint. [Archived epoch scores](./eeye_epochs.csv)
 
+## Companion CNN ablations
 
-## Filter provenance and expanded held-out test
+Across 11 participant folds, the fixed programmed model averaged 0.575 D, the random control 0.596 D and plain five-descriptor fusion 0.567 D. Programmed minus random was −0.021 D (95% paired participant bootstrap interval −0.142 to +0.078). Programming improved five of eleven fold means. Programmed minus plain fusion was +0.007 D (−0.115 to +0.097). Both comparisons leave a benefit unresolved.
 
-The filter is **hand-designed and implemented in LLM-assisted code**. Its definition is explicit: start with a 16 × 16 array of ones, set the upper eight rows to −1, and normalize to unit Euclidean norm. That gives upper weights of −1/16 and lower weights of +1/16. The original implementation provides no separate experiment in which an LLM independently discovered these weights.
+```{figure} ./research/figures/models.svg
+:alt: Mean MAE and one sample standard deviation across held-out participants, after averaging the three seeds within each fold. Ridge is deterministic.
 
-We retained the original five structured features, ridge penalty of 1, three random-filter seeds (7, 19, 43), resize procedure and tolerance. In each of 14 folds, every sequence derived from one base image was held out. Standardization and the regression readout were fit on the other 13 bases only. Each of the 3,000 sequences was scored once per method. The table gives each base image equal weight.
+Mean MAE and one sample standard deviation across held-out participants, after averaging the three seeds within each fold. Ridge is deterministic.
+```
 
-| Input to ridge regression | Mean MAE (D) | Mean within 0.50 D |
-| --- | ---: | ---: |
-| Structured features alone | 1.544 | 35.28% |
-| **Structured features + programmed weights (hand-designed image filter)** | 1.053 | 29.52% |
-| Structured plus random filter, seed 7 | 1.542 | 34.60% |
-| Structured plus random filter, seed 19 | 1.535 | 32.79% |
-| Structured plus random filter, seed 43 | 1.541 | 35.26% |
+The image-only CNN reached 0.509 D, compared with 2.073 D for ridge and 2.135 D for the descriptor MLP. Adding two region means to compact fusion produced 0.749 D. Descriptor definitions differ from historical F7. Among trainable spatial initializations, MAE was 0.497 D for He, 0.513 D for Xavier, 0.564 D for scale-matched random and 0.673 D for programmed. He and Xavier have nearly identical theoretical variances for a 256-to-one layer. Their results should be interpreted in the context of only three seeds.
 
-Against the structured baseline, the hand-designed filter reduced MAE on **all 14 base images**. Its per-base reduction ranged from 0.243 to 0.677 D. Half-diopter accuracy fell on 12 bases, tied on one and rose on one. The effect on average error therefore extends beyond the original two test bases, while the tolerance trade-off persists.
+```{figure} ./research/figures/loss.svg
+:alt: Epoch-zero and subsequent MAE for one prespecified outer fold and seed. Curves end when validation patience or the epoch cap is reached.
 
-This retrospective check expands held-out coverage within the existing simulator corpus. The original two-base results were already known when the check was planned. Independent acquisition of additional base images would provide a prospective test. The saved CNN–MLP scores belong to the original split. A paired CNN–MLP comparison with and without this filter, followed by independent device recordings with reference measurements, remains future work.
+Epoch-zero and subsequent MAE for one prespecified outer fold and seed. Curves end when validation patience or the epoch cap is reached.
+```
 
-[Per-base results (CSV)](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_grouped_results.csv) · [Reproduction script](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_grouped_comparison.py).
+## Four-block fusion check
 
-## Does the starting weight pattern still matter after ten epochs?
+We also reconstructed the four-block CNN and larger MLP widths described in the capstone. This supplementary experiment used the same companion 16 × 16 crops, the published seven/two/two participant partition, five paired seeds, Adam at 0.001, batch size 16, up to 34 epochs and validation patience six. Mean test MAE ± seed SD was 0.733 ± 0.126 D for plain fusion, 0.752 ± 0.138 D for matched random and 0.785 ± 0.137 D for programmed. The matched branches each contained 272,737 coefficients. The programmed-minus-random difference had opposite signs on the two held-out people. This is a capacity check on a previously examined split. The original Keras input pipeline and weights remain unavailable. [Per-run results](./research/results/four_block/runs.csv)
 
-This experiment trains a small fusion network on 2,138 simulated sequences and evaluates the same 446 validation sequences from two separate base images after each epoch. A trainable linear image filter receives the mean of five 16 × 16 grayscale frames. Its output joins the five standardized measurements in a 32-unit ReLU regression head. We change only the starting image weights. The head initialization and batch order are paired across methods for seeds 7, 19 and 43. All weights train with Adam (0.001), batch size 32, and mean absolute error loss.
+## Sample efficiency and robustness
 
-| Image-filter initialization | Initial validation accuracy | Validation accuracy after 10 epochs | Final validation loss (MAE) |
-| --- | ---: | ---: | ---: |
-| He normal | 34.90% | 43.72% ± 0.45 pp | 0.781 D |
-| Xavier normal | 34.90% | 44.25% ± 0.72 pp | 0.776 D |
-| Hand-designed programmed weights | 34.68% | 43.57% ± 1.91 pp | 0.770 D |
+Subsampling uses the same validation and test participants at every size. At 75% of rows (346 images), fixed programming gave 0.797 D, compared with 1.176 D for random and 1.360 D for plain fusion. At all 462 images the values were 1.215, 1.089 and 1.210 D. With five training participants they were 1.673, 1.634 and 1.634 D. A consistent sample-efficiency advantage did not emerge. Seed variation was large on this two-person test partition.
 
-Accuracy counts estimates within 0.50 D of the simulated target. Values are means across three seeds. The ± values and shaded bands show one sample standard deviation across seeds. Epoch zero is before the first optimizer update.
+```{figure} ./research/figures/sample_efficiency.svg
+:alt: Mean test MAE versus training images and independent training people. Shading is one standard deviation over three seeds, with one nested subset per training size.
 
-![Validation accuracy and mean absolute error by epoch for He, Xavier, and the hand-designed initialization](./eeye-epochs.svg)
+Mean test MAE versus training images and independent training people. Shading is one standard deviation over three seeds, with one nested subset per training size.
+```
 
-**Conclusion.** The programmed filter had the lowest average final error, by 0.006 D versus Xavier, while Xavier had the highest half-diopter accuracy, by 0.67 percentage points versus the programmed filter. These gaps are small relative to seed variation. The programmed pattern encoded a useful feature in the earlier fixed-filter experiment, but this ten-epoch comparison gives no clear overall advantage for using it as an initialization in this compact network. This experiment leaves the original full CNN–MLP comparison open.
+Applying 0.9× gain raised fixed-program MAE by 0.039 D on average. A 1.1× gain raised it by 0.036 D. An additional Gaussian read-noise draw with standard deviation 0.6 native gray levels, the scale in the upstream simulator, had little effect after downsampling. Gain, a +5-level offset, one-pixel Gaussian blur radius and a two-native-pixel right shift are sensitivity probes. Hardware-derived operating ranges and distance effects remain unknown. Each challenge recomputed all descriptors from the perturbed crop.
 
-[Per-seed epoch results](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_epochs.csv) · [Training script](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_epochs.py).
+```{figure} ./research/figures/robustness.svg
+:alt: Change from clean MAE for the same held-out participants. Points show equal-fold means and bars show fold standard deviations, after averaging seeds.
 
-## Weekly submission record
+Change from clean MAE for the same held-out participants. Points show equal-fold means and bars show fold standard deviations, after averaging seeds.
+```
 
-This phase narrative is reconstructed from the project artifacts. The group still needs to record the week or meeting date, contributors, discussion and decisions, and complete its Phase 4 peer evaluation using the course process.
+## Prediction errors and disagreement
+
+Averaging the three out-of-fold fixed-program predictions gave 0.528 D MAE, 0.659 D RMSE and −0.006 D mean signed error. The small aggregate bias conceals variation across eyes. Base-level MAE ranged from 0.275 to 1.258 D. The largest error was 1.880 D on a +0.50 D rendering predicted at −1.380 D. The darkest third of images had 0.621 D MAE versus 0.434 D in the middle third. Different people contribute to those brightness groups, so this comparison does not identify a causal illumination effect.
+
+```{figure} ./research/figures/predicted.svg
+:alt: Each point compares the ensemble estimate to the generator target. The dashed diagonal represents perfect agreement.
+
+Each point compares the ensemble estimate to the generator target. The dashed diagonal represents perfect agreement.
+```
+
+```{figure} ./research/figures/residuals.svg
+:alt: Distribution of signed ensemble errors across 726 renderings. Observations from the same participant share a background source.
+
+Distribution of signed ensemble errors across 726 renderings. Observations from the same participant share a background source.
+```
+
+```{figure} ./research/figures/ranges.svg
+:alt: Mean absolute ensemble error at each simulated diopter, with one standard deviation across renderings at that target. The lower band is clipped at zero. Each grid point has 22 backgrounds.
+
+Mean absolute ensemble error at each simulated diopter, with one standard deviation across renderings at that target. The lower band is clipped at zero. Each grid point has 22 backgrounds.
+```
+
+Mean seed disagreement was 0.311 D. Its Spearman correlation with absolute error was 0.079. Disagreement alone gave little guidance about the largest misses. The grid is balanced by construction, so it cannot characterize clinically underrepresented prescriptions.
+
+## Computation
+
+On the upstream two-person test partition, a frozen ImageNet MobileNetV2 encoder yielded 1.679 D mean MAE. Updating its last projection yielded 1.512 D. The three-seed pilot used 64 × 64 inputs and different training settings from compact fusion. Its role is a paired transfer baseline. The compact programmed export matched eager predictions on its held-out participant. Quantizing its linear layers increased serialized size and did not lower file-to-prediction latency in the measured trial. No Raspberry Pi was attached.
+
+```{figure} ./research/figures/efficiency.svg
+:alt: Error versus single-input latency measured on one x86 CPU thread. Timings cover the model or ridge pipeline given prepared inputs.
+
+Error versus single-input latency measured on one x86 CPU thread. Timings cover the model or ridge pipeline given prepared inputs.
+```
+
+[Detailed results and statistical definitions](./research/RESULTS_SUMMARY.md) · [Reproduction instructions](./research/README.md)

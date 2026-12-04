@@ -1,19 +1,14 @@
-# Can programmed crescent weights improve E-Eye’s refractive-error estimates?
+# Can a programmed crescent filter improve refractive-error estimates?
 
-## Background
+E-Eye studies spherical equivalent, a continuous refractive measurement in diopters (D). In eccentric photorefraction, an off-axis light source can produce a brightness gradient across the pupil. Its direction motivates a signed spatial filter. Its magnitude also depends on acquisition and individual calibration. The study tests whether giving a network this cue helps it estimate a simulator's target on an unseen eye background. [Photorefraction calibration study](https://doi.org/10.1364/JOSAA.30.000923)
 
-E-Eye aims to estimate spherical equivalent in diopters from short eye-image sequences and measurements such as working distance. Its simulator places a bright crescent on different sides of the pupil as refractive direction changes. A CNN can learn where image patterns occur, while an MLP can learn how the measurements relate to the target. Together they provide a multimodal deep learning benchmark for a simpler question: how much information can one deliberately written image filter capture?
+The original capstone combines short image sequences with measurements of working distance, pupil size and brightness. A hand-designed filter subsequently improved its ridge readout on saved folds. That result leaves a research gap. A CNN might already learn the same cue, and adding a feature increases the fusion head's capacity.
 
-## Objectives
+## Questions and hypotheses
 
-1. Compare the five structured features alone with the same features plus a programmed top-to-bottom brightness filter.
-2. Test whether the chosen spatial pattern improves on three random patterns of equal size and weight norm.
-3. Compare both error magnitude and half-diopter accuracy with the capstone’s saved CNN–MLP predictions.
+1. Does a fixed, signed contrast projection lower held-out MAE beyond both plain CNN–MLP fusion and an equally sized random projection? The primary hypothesis predicts a negative paired MAE difference against random.
+2. Does the same spatial pattern help as an initialization? Compare identical trainable layers from epoch zero and separately compare frozen and trainable versions.
+3. With fewer training images or independent people, does the programmed model reach lower error under a common training budget? Does the effect persist under acquisition perturbations?
+4. How do signed errors, tolerance rates, seed variability and deployment cost qualify any apparent gain?
 
-## Phase narrative
-
-The proposal narrows the capstone’s broader screening goal to an experiment with a measurable outcome. The primary measure is mean absolute error (MAE). A second measure, the fraction within half a diopter, captures a different practical question: how often does a prediction land close to its target? The scope is simulator performance because the available grounded table lacks paired refractive targets.
-
-## Weekly submission record
-
-This phase narrative is reconstructed from the project artifacts. The group still needs to record the week or meeting date, contributors, discussion and decisions, and complete its Phase 1 peer evaluation using the course process.
+The historical evidence and the new companion simulation have different targets, inputs and sampling protocols. Each comparison is conducted within its own corpus. Independent clinical measurements are needed to establish real-world performance. [Data provenance](./eeye-data.md) · [Experiment plan](./research/EXPERIMENT_PLAN.md)

@@ -1,0 +1,23 @@
+{
+  "predictions.csv.gz": {
+    "rows": 33198,
+    "non_timing_columns_equal": true
+  },
+  "epochs.csv.gz": {
+    "rows": 7046,
+    "non_timing_columns_equal": true
+  },
+  "robustness.csv": {
+    "rows": 594,
+    "non_timing_columns_equal": true
+  },
+  "runs.csv": {
+    "rows": 422,
+    "non_timing_columns_equal": true
+  },
+  "identical_manifest_fields": [
+    "splits",
+    "fingerprint",
+    "config"
+  ]
+}

@@ -26,10 +26,24 @@ project:
         - file: final-project/eeye-results.md
           title: "Phase 4 · Results and discussion"
         - file: final-project/eeye-case-study.md
-          title: "Phase 5 · Final report and presentation"
+          title: "Phase 5 · Final research report"
           children:
             - file: final-project/eeye_part3.ipynb
-              title: "Executed capstone notebook"
+              title: "Archived comparison notebook"
+            - file: final-project/research/README.md
+              title: "Reproduction guide"
+            - file: final-project/research/RESEARCH_AUDIT.md
+              title: "Evidence audit"
+            - file: final-project/research/EXPERIMENT_PLAN.md
+              title: "Experiment plan"
+            - file: final-project/research/EXPERIMENT_LOG.md
+              title: "Experiment log"
+            - file: final-project/research/RESULTS_SUMMARY.md
+              title: "Numerical results"
+            - file: final-project/research/LITERATURE.md
+              title: "Research basis"
+            - file: final-project/research/LIMITATIONS.md
+              title: "Limitations and disclosure"
     - title: "Laboratory Activities"
       children:
         - file: projects/cnn-schedules.md
