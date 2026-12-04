@@ -39,6 +39,24 @@ This retrospective check expands held-out coverage within the existing simulator
 
 [Per-base results (CSV)](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_grouped_results.csv) · [Reproduction script](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_grouped_comparison.py).
 
+## Does the starting weight pattern still matter after ten epochs?
+
+This experiment trains a small fusion network on 2,138 simulated sequences and evaluates the same 446 validation sequences from two separate base images after each epoch. A trainable linear image filter receives the mean of five 16 × 16 grayscale frames. Its output joins the five standardized measurements in a 32-unit ReLU regression head. We change only the starting image weights. The head initialization and batch order are paired across methods for seeds 7, 19 and 43. All weights train with Adam (0.001), batch size 32, and mean absolute error loss.
+
+| Image-filter initialization | Initial validation accuracy | Validation accuracy after 10 epochs | Final validation loss (MAE) |
+| --- | ---: | ---: | ---: |
+| He normal | 34.90% | 43.72% ± 0.45 pp | 0.781 D |
+| Xavier normal | 34.90% | 44.25% ± 0.72 pp | 0.776 D |
+| Hand-designed programmed weights | 34.68% | 43.57% ± 1.91 pp | 0.770 D |
+
+Accuracy counts estimates within 0.50 D of the simulated target. Values are means across three seeds. The ± values and shaded bands show one sample standard deviation across seeds. Epoch zero is before the first optimizer update.
+
+![Validation accuracy and mean absolute error by epoch for He, Xavier, and the hand-designed initialization](./eeye-epochs.svg)
+
+**Conclusion.** The programmed filter had the lowest average final error, by 0.006 D versus Xavier, while Xavier had the highest half-diopter accuracy, by 0.67 percentage points versus the programmed filter. These gaps are small relative to seed variation. The programmed pattern encoded a useful feature in the earlier fixed-filter experiment, but this ten-epoch comparison gives no clear overall advantage for using it as an initialization in this compact network. This experiment leaves the original full CNN–MLP comparison open.
+
+[Per-seed epoch results](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_epochs.csv) · [Training script](https://github.com/Kent0625/My_DS_Portfolio/blob/main/final-project/eeye_epochs.py).
+
 ## Weekly submission record
 
 This phase narrative is reconstructed from the project artifacts. The group still needs to record the week or meeting date, contributors, discussion and decisions, and complete its Phase 4 peer evaluation using the course process.
