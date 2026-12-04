@@ -48,6 +48,24 @@ def archive(out):
         or len(scores) != 99
     ):
         raise ValueError("Unexpected archive coverage")
+    expected_methods = {"F5", "Hand-designed", "Random 7", "Random 19", "Random 43"}
+    if (
+        set(folds.method) != expected_methods
+        or folds.base_image.nunique() != 14
+        or not folds.groupby("base_image").method.nunique().eq(5).all()
+        or not folds.groupby("base_image").sequences.nunique().eq(1).all()
+        or not folds.sequences.gt(0).all()
+    ):
+        raise ValueError("Unmatched archival method or base cohorts")
+    counts = folds.sequences * folds.within_half_pct / 100
+    if not np.allclose(counts, np.round(counts), atol=1e-7, rtol=0):
+        raise ValueError("Archived tolerance rates do not match sequence denominators")
+    expected_epochs = pd.MultiIndex.from_product(
+        [["He", "Xavier", "Hand-designed"], [7, 19, 43], range(11)]
+    )
+    actual_epochs = pd.MultiIndex.from_frame(scores[["method", "seed", "epoch"]])
+    if len(expected_epochs.difference(actual_epochs)):
+        raise ValueError("Missing archived initialization, seed or epoch")
     files = ["eeye_epochs.csv", "eeye_grouped_results.csv", "eeye_part3.ipynb"]
     (out / "archive_hashes.json").write_text(
         json.dumps(

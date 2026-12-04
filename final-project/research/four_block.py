@@ -1,7 +1,6 @@
 """Capstone-style architecture sensitivity study. The source Keras graph is unavailable."""
 
 import argparse
-import copy
 import json
 import time
 from pathlib import Path
@@ -13,7 +12,7 @@ from torch import nn
 
 from data import load_corpus
 from model import initial_filter
-from run import metrics, latency
+from run import fit_model, metrics, latency
 
 
 class FourBlock(nn.Module):
@@ -36,7 +35,7 @@ class FourBlock(nn.Module):
             channels = width
         self.encoder = nn.Sequential(*blocks, nn.AdaptiveAvgPool2d(1), nn.Flatten())
         self.structured = nn.Sequential(
-            nn.Linear(5, 64), nn.ReLU(), nn.Linear(64, 32), nn.ReLU()
+            nn.Linear(mean.numel(), 64), nn.ReLU(), nn.Linear(64, 32), nn.ReLU()
         )
         self.register_buffer(
             "filter", None if method == "fusion5" else initial_filter(method, seed)
@@ -100,41 +99,11 @@ def run(args):
             model = FourBlock(
                 method, seed, f[tr].mean(0), torch.where(scale > 1e-7, scale, 1.0)
             )
-            opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"])
-            rng = torch.Generator().manual_seed(seed)
-            best, selected, best_loss = None, 0, float("inf")
             start = time.perf_counter()
-            for epoch in range(cfg["epochs"] + 1):
-                if epoch:
-                    model.train()
-                    for batch in tr[torch.randperm(len(tr), generator=rng)].split(
-                        cfg["batch"]
-                    ):
-                        opt.zero_grad()
-                        (model(x[batch], f[batch]) - y[batch]).abs().mean().backward()
-                        opt.step()
-                model.eval()
-                with torch.no_grad():
-                    losses = [
-                        (model(x[j], f[j]) - y[j]).abs().mean().item() for j in (tr, va)
-                    ]
-                history.append(
-                    {
-                        **key,
-                        "epoch": epoch,
-                        "train_mae": losses[0],
-                        "val_mae": losses[1],
-                    }
-                )
-                if losses[1] < best_loss:
-                    best_loss, selected, best = (
-                        losses[1],
-                        epoch,
-                        copy.deepcopy(model.state_dict()),
-                    )
-                elif epoch - selected >= cfg["patience"]:
-                    break
-            model.load_state_dict(best)
+            model, losses, selected = fit_model(
+                model, x, f, y, tr, va, seed, {**cfg, "batch_size": cfg["batch"]}
+            )
+            history.extend({**key, **row} for row in losses)
             seconds = time.perf_counter() - start
             with torch.inference_mode():
                 pred = model(x[te], f[te]).numpy()

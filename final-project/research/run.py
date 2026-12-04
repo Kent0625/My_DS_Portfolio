@@ -71,6 +71,12 @@ def train(data, tr, va, method, seed, cfg):
     model = Regressor(
         method, seed, f[tr].mean(0), torch.where(scale > 1e-7, scale, 1.0)
     )
+    return fit_model(model, x, f, y, tr, va, seed, cfg)
+
+
+def fit_model(model, x, f, y, tr, va, seed, cfg, steps_per_check=None):
+    """Select the checkpoint on validation groups, with an epoch or fixed-step budget."""
+    tr = torch.as_tensor(tr)
     opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"])
     batch_rng = torch.Generator().manual_seed(seed)
     best, best_loss, selected = None, float("inf"), 0
@@ -78,9 +84,15 @@ def train(data, tr, va, method, seed, cfg):
     for epoch in range(cfg["epochs"] + 1):
         if epoch:
             model.train()
-            for ids in torch.as_tensor(tr)[
-                torch.randperm(len(tr), generator=batch_rng)
-            ].split(cfg["batch_size"]):
+            if steps_per_check is None:
+                order = torch.randperm(len(tr), generator=batch_rng)
+                batches = tr[order].split(cfg["batch_size"])
+            else:
+                draws = torch.randint(
+                    len(tr), (steps_per_check, cfg["batch_size"]), generator=batch_rng
+                )
+                batches = tr[draws]
+            for ids in batches:
                 opt.zero_grad()
                 loss = (model(x[ids], f[ids]) - y[ids]).abs().mean()
                 loss.backward()
@@ -117,7 +129,7 @@ def run(args):
     cfg = json.loads(args.config.read_text())
     if args.smoke:
         cfg.update(seeds=[7], epochs=1)
-    d = load_corpus(args.root, args.corpus, args.slope_columns)
+    d = load_corpus(args.root, args.corpus, args.slope_columns, args.participant_map)
     if args.corpus == "part3" and not args.slope_columns:
         cfg["core"] = [method for method in cfg["core"] if method != "fusion7"]
     perturb = (
@@ -133,6 +145,9 @@ def run(args):
         python=platform.python_version(),
         machine=platform.machine(),
         slope_columns=args.slope_columns,
+        grouping="participant"
+        if args.corpus == "companion" or args.participant_map
+        else "base_image",
         splits={},
     )
     predictions, histories, runs, robust = [], [], [], []
@@ -261,5 +276,10 @@ if __name__ == "__main__":
     parser.add_argument("--config", type=Path, default=HERE / "config.json")
     parser.add_argument("--corpus", choices=["part3", "companion"], default="companion")
     parser.add_argument("--slope-columns", nargs=2, default=[])
+    parser.add_argument(
+        "--participant-map",
+        type=Path,
+        help="Local Part 3 CSV with base_image and group_id",
+    )
     parser.add_argument("--smoke", action="store_true")
     run(parser.parse_args())

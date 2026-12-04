@@ -43,6 +43,49 @@ class Controls(unittest.TestCase):
             observed.extend(te)
         self.assertEqual(sorted(observed), list(range(len(groups))))
 
+    def test_grouped_subset_nesting(self):
+        from grouped_study import sizes
+
+        groups = np.repeat(np.arange(8), 20)
+        bases = np.repeat(np.arange(16), 10)
+        cfg = {"subset_seed": 871, "fractions": [0.1, 0.25, 0.5, 0.75, 1.0]}
+        d = Corpus(None, None, None, groups, bases, None, "fixture")
+        subsets = dict(sizes(np.arange(len(groups)), d, cfg, 0))
+        for axis in ["rows", "groups"]:
+            previous = set()
+            for tag in [axis + "10", axis + "25", axis + "50", axis + "75", "full100"]:
+                chosen = set(subsets[tag])
+                self.assertTrue(previous <= chosen)
+                if axis == "groups":
+                    selected_groups = np.unique(groups[subsets[tag]])
+                    self.assertSetEqual(
+                        chosen, set(np.flatnonzero(np.isin(groups, selected_groups)))
+                    )
+                else:
+                    self.assertEqual(
+                        len(np.unique(bases[subsets[tag]])), len(np.unique(bases))
+                    )
+                previous = chosen
+
+    def test_four_block_controls(self):
+        from four_block import FourBlock
+
+        for n in (5, 7):
+            inputs = (19, torch.zeros(n), torch.ones(n))
+            fixed, random = [
+                FourBlock(method, *inputs)
+                for method in ("program_fixed", "random_fixed")
+            ]
+            self.assertTrue(
+                torch.equal(fixed.filter.sort().values, random.filter.sort().values)
+            )
+            for (name, a), (other, b) in zip(
+                fixed.named_parameters(), random.named_parameters(), strict=True
+            ):
+                self.assertEqual(name, other)
+                self.assertTrue(torch.equal(a, b))
+            self.assertTrue(torch.equal(fixed.scale, random.scale))
+
 
 class OriginalInputs(unittest.TestCase):
     def setUp(self):
@@ -109,6 +152,38 @@ class OriginalInputs(unittest.TestCase):
         (source / "frame3_0.png").write_bytes((source / "frame0_0.png").read_bytes())
         with self.assertRaisesRegex(ValueError, "Duplicate frame content"):
             load_corpus(self.root, "part3", ["slope_mean", "slope_var"])
+
+    def test_reject_missing_keys_and_unknown_split(self):
+        from data import part3_table
+
+        path = self.root / "results1/splits.csv"
+        original = pd.read_csv(path)
+        for column, value in [
+            ("split", "holdout"),
+            ("base_image", None),
+            ("split", None),
+        ]:
+            modified = original.copy()
+            modified.loc[0, column] = value
+            modified.to_csv(path, index=False)
+            with self.assertRaises(ValueError):
+                part3_table(self.root)
+        original.to_csv(path, index=False)
+        with self.assertRaisesRegex(ValueError, "archived Part 3"):
+            verify(self.root, expect_archive=True)
+
+    def test_private_group_map(self):
+        mapping = self.root / "participants.csv"
+        frame = pd.DataFrame(
+            {"base_image": self.rows.base_image, "group_id": ["a", "a", "b", "c"]}
+        )
+        frame.to_csv(mapping, index=False)
+        d = load_corpus(self.root, "part3", participant_map=mapping)
+        self.assertEqual(len(np.unique(d.group)), 3)
+        frame.loc[3, "group_id"] = "a"
+        frame.to_csv(mapping, index=False)
+        with self.assertRaisesRegex(ValueError, "crosses"):
+            verify(self.root, participant_map=mapping)
 
 
 if __name__ == "__main__":

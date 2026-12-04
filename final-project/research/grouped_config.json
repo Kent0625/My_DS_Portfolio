@@ -1,0 +1,13 @@
+{
+  "source_revision": "43703be9a66325f0e15539ee8784a6b7c211d5c3",
+  "seeds": [7, 19, 43],
+  "methods": ["plain", "random_fixed", "program_fixed"],
+  "fractions": [0.1, 0.25, 0.5, 0.75, 1.0],
+  "subset_seed": 871,
+  "full": {"epochs": 34, "patience": 6, "batch_size": 16, "lr": 0.001, "feature_counts": [5, 7]},
+  "size": {"epochs": 18, "patience": 5, "batch_size": 32, "lr": 0.003, "steps_per_check": 8},
+  "exterior_fill_uint8": 128,
+  "renderer_support_in_pupil_radii": 1.02,
+  "optimizer": "Adam",
+  "loss": "mean absolute error in diopters"
+}

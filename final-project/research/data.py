@@ -44,9 +44,48 @@ def descriptors(frames):
     return torch.stack(stats, dim=1)
 
 
-def load_corpus(root, kind, extra_columns=()):
+def part3_table(root, participant_map=None):
+    """Require exact manifest coverage before selecting any evaluation rows."""
+    root = Path(root)
+    keys = ["instance_id", "base_image", "category", "se_diopters"]
+    data = pd.read_csv(root / "simulation_output1/data.csv")
+    splits = pd.read_csv(root / "results1/splits.csv")
+    for table in (data, splits):
+        if table[keys].isna().any().any() or not table.instance_id.is_unique:
+            raise ValueError("Missing join key or nonunique sequence")
+        if not np.isfinite(table.se_diopters).all():
+            raise ValueError("Nonfinite simulated target")
+    frame = data.merge(
+        splits[keys + ["split"]], on=keys, how="outer", validate="1:1", indicator=True
+    )
+    if not frame._merge.eq("both").all():
+        raise ValueError("Unmatched split records")
+    if frame.split.isna().any() or set(frame.split) != {"train", "val", "test"}:
+        raise ValueError(
+            "Expected train, val and test with no unknown or missing split"
+        )
+    groups = frame.base_image
+    if participant_map is not None:
+        mapping = pd.read_csv(participant_map, dtype=str)
+        if (
+            mapping[["base_image", "group_id"]].isna().any().any()
+            or not mapping.base_image.is_unique
+            or set(mapping.base_image) != set(frame.base_image.astype(str))
+        ):
+            raise ValueError("Participant map must cover each base exactly once")
+        groups = frame.base_image.astype(str).map(
+            mapping.set_index("base_image").group_id
+        )
+    if frame.groupby(groups).split.nunique().ne(1).any():
+        raise ValueError("An evaluation group crosses historical splits")
+    return frame, groups
+
+
+def load_corpus(root, kind, extra_columns=(), participant_map=None):
     root = Path(root)
     if kind == "companion":
+        if participant_map is not None:
+            raise ValueError("The companion corpus already defines participant groups")
         source = root / "hybrid_data"
         df = pd.read_csv(source / "metadata.csv")
         if not (df.synthetic.eq(1) & df.clinical_ground_truth.eq(0)).all():
@@ -55,29 +94,31 @@ def load_corpus(root, kind, extra_columns=()):
         group, base, y = df.subject_id, df.base_id, df.diopter
     else:
         source = root / "simulation_output1"
-        df = pd.read_csv(source / "data.csv")
-        keys = ["instance_id", "base_image", "category", "se_diopters"]
-        splits = pd.read_csv(root / "results1/splits.csv")
-        df = df.merge(
-            splits[keys + ["split"]],
-            on=keys,
-            how="outer",
-            validate="1:1",
-            indicator=True,
-        )
-        if not df._merge.eq("both").all() or not df.instance_id.is_unique:
-            raise ValueError("Unmatched split or nonunique sequence")
+        df, group = part3_table(root, participant_map)
         files = [s.split(";") for s in df.frame_files]
         if any(len(names) != 5 for names in files):
             raise ValueError("Expected five frames per sequence")
-        blocked = set(FIVE + keys + ["frame_files", "split", "seed"])
+        blocked = set(
+            FIVE
+            + [
+                "instance_id",
+                "base_image",
+                "category",
+                "se_diopters",
+                "frame_files",
+                "split",
+                "seed",
+            ]
+        )
         if extra_columns and (
-            len(set(extra_columns)) != 2 or blocked.intersection(extra_columns)
+            len(extra_columns) != 2
+            or len(set(extra_columns)) != 2
+            or blocked.intersection(extra_columns)
         ):
             raise ValueError(
                 "Expected two distinct, reviewed pixel-derived slope columns"
             )
-        group = base = df.base_image
+        base = df.base_image
         y = df.se_diopters
     if df.split.isna().any() or set(df.split) != {"train", "val", "test"}:
         raise ValueError("Incomplete split")
