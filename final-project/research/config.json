@@ -1,0 +1,13 @@
+{
+  "seeds": [7, 19, 43],
+  "epochs": 18,
+  "patience": 5,
+  "lr": 0.003,
+  "batch_size": 64,
+  "ridge_alpha": 1.0,
+  "split_seed": 871,
+  "fractions": [0.1, 0.25, 0.5, 0.75, 1.0],
+  "core": ["ridge", "mlp5", "cnn", "fusion5", "fusion7", "random_fixed", "program_fixed", "he", "xavier", "random_tuned", "program_tuned"],
+  "size_models": ["fusion5", "random_fixed", "program_fixed"],
+  "source_revision": "43703be9a66325f0e15539ee8784a6b7c211d5c3"
+}
