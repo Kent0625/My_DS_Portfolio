@@ -26,10 +26,12 @@ project:
         - file: final-project/eeye-results.md
           title: "Phase 4 · Results and discussion"
         - file: final-project/eeye-case-study.md
-          title: "Phase 5 · Final report and presentation"
+          title: "Phase 5 · Final report"
           children:
             - file: final-project/eeye_part3.ipynb
               title: "Executed capstone notebook"
+            - file: final-project/research/research_review.ipynb
+              title: "CNN–MLP research notebook"
     - title: "Laboratory Activities"
       children:
         - file: projects/cnn-schedules.md
@@ -52,5 +54,3 @@ site:
     style: assets/custom.css
     favicon: assets/favicon.svg
     logo_text: "Kent John Macalam"
-
-

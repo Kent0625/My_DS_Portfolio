@@ -1,19 +1,18 @@
-# Can programmed crescent weights improve E-Eye’s refractive-error estimates?
+# Can programmed weights improve E-Eye’s refractive-error estimates?
 
-## Background
+## Background and research gap
 
-E-Eye aims to estimate spherical equivalent in diopters from short eye-image sequences and measurements such as working distance. Its simulator places a bright crescent on different sides of the pupil as refractive direction changes. A CNN can learn where image patterns occur, while an MLP can learn how the measurements relate to the target. Together they provide a multimodal deep learning benchmark for a simpler question: how much information can one deliberately written image filter capture?
+E-Eye uses short eye-image sequences and structured measurements to estimate spherical equivalent (SE) in diopters (D). In the capstone simulator, the direction and strength of a bright pupil crescent vary with assigned refraction. A convolutional neural network (CNN) can learn spatial patterns across frames. A multilayer perceptron (MLP) can combine diameter, brightness and gradient measurements. The research question is whether explicitly coding the direction of the brightness gradient gives that network information it would otherwise miss. Real photorefraction studies also document variation in the calibration relating luminance slope to refraction. [Bharadwaj et al., 2013](https://doi.org/10.1364/JOSAA.30.000923)
 
-## Objectives
+## Objectives and hypotheses
 
-1. Compare the five structured features alone with the same features plus a programmed top-to-bottom brightness filter.
-2. Test whether the chosen spatial pattern improves on three random patterns of equal size and weight norm.
-3. Compare both error magnitude and half-diopter accuracy with the capstone’s saved CNN–MLP predictions.
+1. **Does the pattern encode a useful cue?** Compare five structured features alone with those features plus a fixed programmed or scale-matched random projection. The prediction is lower base-averaged MAE with the programmed projection.
+2. **Does the cue add to a CNN–MLP?** Give the original Part 3 fusion network a matched scalar branch. Measure improvement over the same model with no extra branch and with a random branch. F7 already contains measured gradient slope, so redundancy is a plausible outcome.
+3. **Does programming help learning?** Compare initial, epoch-by-epoch and validation-selected performance of He, Xavier, matched random and domain-programmed first-layer weights. Vary the number of training sequences and source bases and measure between-seed and between-base variation separately.
+4. **Where does the estimate break down?** Examine target ranges, perturb camera inputs and measure laptop inference time. The practical endpoint for this study is simulator performance.
 
 ## Phase narrative
 
-The proposal narrows the capstone’s broader screening goal to an experiment with a measurable outcome. The primary measure is mean absolute error (MAE). A second measure, the fraction within half a diopter, captures a different practical question: how often does a prediction land close to its target? The scope is simulator performance because the available grounded table lacks paired refractive targets.
+The proposal turns a broad claim about weight programming into three separate tests: a fixed feature, an extra branch and an initialization. Each can succeed or fail independently. Mean absolute error is the primary outcome. The fraction within 0.50 D is a second outcome because a method can reduce large errors while moving more borderline estimates outside that tolerance.
 
-## Weekly submission record
-
-This phase narrative is reconstructed from the project artifacts. The group still needs to record the week or meeting date, contributors, discussion and decisions, and complete its Phase 1 peer evaluation using the course process.
+[Continue to data and preprocessing](./eeye-data.md) · [Experiment plan](https://github.com/Kent0625/My_DS_Portfolio/blob/eeye-research-improvement-20261205/final-project/research/EXPERIMENT_PLAN.md)

@@ -1,22 +1,28 @@
-# How the programmed filter and the fusion model work
+# Where the programmed weights enter the CNN–MLP
+
+The original Part 3 model applies a shared CNN to five 96 × 96 grayscale frames. Four convolution blocks use 32, 64, 128 and 128 channels, batch normalization, ReLU and pooling. Spatial and temporal averaging produce one sequence representation. A 64-unit image embedding joins a 32-unit structured embedding. The fusion head has 128 and 64 units followed by a scalar regression output in diopters.
+
+![Capstone data flow, actual fusion architecture and vertical 16-by-16 mask](./research/figures/design.svg)
+
+## Two distinct kinds of programmed weights
+
+For the **fixed full-frame feature**, each image is reduced to 16 × 16. Every upper-half pixel has weight −1/16, and every lower-half pixel has weight +1/16. For a frame average $I$, the scalar is $s=\sum_{ij}W_{ij}I_{ij}$. A matched random mask has the same dimensions, zero mean and unit norm. Both responses receive training-set scaling. The weights are hand-designed and implemented with AI assistance.
+
+For the **first-convolution experiment**, two of the 32 actual 3 × 3 filters start as opposite vertical gradients. Each has zero middle row and opposite top and bottom rows, scaled to unit norm. The matched pair uses random zero-mean unit-norm filters. The other 30 filters retain their paired Xavier draws. A frozen variant holds the two weights fixed throughout training. Whole-layer He and Xavier initializers provide conventional references.
+
+## Controlled training
+
+| Experiment | Comparison and training budget | Evaluation |
+| --- | --- | --- |
+| Frozen trained Part 3 graph | Refit the final output, with or without one fixed/trainable mask. The added coefficient starts at zero. Adam 0.001, batch 64, maximum 15 epochs, patience 4. | Historical grouped validation chooses the epoch, including epoch zero. |
+| End-to-end fusion | Reset the network and train all ordinary CNN and MLP weights with no branch, matched random or programmed fixed projection. Adam 0.001, batch 16, three epochs. | Same 64 training and 32 validation sequences for all arms. Score the chosen epoch on 416 sequences. |
+| First-layer initialization | Reset the same full graph, pair shuffles and dense weights, and train for ten epochs. Adam 0.001, batch 16, MAE loss, dropout 0.2 in each branch. | Record the initial point and every epoch. Choose the test checkpoint on validation MAE. |
+| Base-level generalization | Hold one base out. Ridge uses a fixed penalty of 1. F7 fusion uses a shared untrained frozen CNN and learns its dense blocks, with a distinct inner validation base. Adam 0.001, batch 128, up to eight epochs, patience 3. | Score all 14 outer bases. No checkpoint trained on an outer base is reused. |
+
+Seeds 7, 19 and 43 are paired across arms. The frozen random CNN in the grouped experiment has one common initialization (seed 101). That experiment measures variation in the dense model's training and in the matched random projections. Separate nested training subsets test sequence count and base diversity. The [plan](https://github.com/Kent0625/My_DS_Portfolio/blob/eeye-research-improvement-20261205/final-project/research/EXPERIMENT_PLAN.md) and [source code](https://github.com/Kent0625/My_DS_Portfolio/tree/eeye-research-improvement-20261205/final-project/research) specify each experiment.
 
 ## Phase narrative
 
-The programmed neuron assigns negative weights to the upper eight rows of a 16 × 16 image and positive weights to the lower eight. A uniformly bright frame therefore contributes zero, while a brighter lower half gives a positive response. The weights stay fixed. Ridge regression learns how much that response adds to the five measured features.
+A zero starting coefficient makes the checkpoint's epoch-zero output identical across arms. It tests whether training discovers a useful correction. The from-scratch ablation allows the CNN and structured features to adapt together. Keeping those questions separate prevents a result for a simple ridge feature from being attributed to the capstone network.
 
-The control repeats the procedure with centered random weights at seeds 7, 19 and 43. Each filter has the same norm as the written filter. All five ridge fits use the same split, training-only standardization, and penalty of 1.0. This design separates the effect of choosing a specific pattern from the effect of adding another feature.
-
-## Deep learning reference
-
-Part 3’s SimpleCNN encoder has four 3 × 3 convolution blocks with 32, 64, 128 and 128 filters, batch normalization, ReLU, and max pooling. It averages spatial features and then averages across the frames. A second branch processes the structured features through 64 and 32 units. The fused representation passes through 128 and 64 units before producing a scalar estimate in diopters.
-
-The capstone trains SimpleCNN with Adam, learning rate 0.001, MAE loss, batches of 16, and early stopping on validation loss with patience 6. The standard configuration allows up to 34 epochs. This case study reuses the saved fusion predictions. The new experiment trains the ridge readouts on the same capstone split.
-
-
-## Filter provenance
-
-The filter is **hand-designed and implemented in LLM-assisted code**. Its definition is explicit: start with a 16 × 16 array of ones, set the upper eight rows to −1, and normalize to unit Euclidean norm. That gives upper weights of −1/16 and lower weights of +1/16. The original implementation provides no separate experiment in which an LLM independently discovered these weights.
-
-## Weekly submission record
-
-This phase narrative is reconstructed from the project artifacts. The group still needs to record the week or meeting date, contributors, discussion and decisions, and complete its Phase 3 peer evaluation using the course process.
+[Results and discussion](./eeye-results.md)
