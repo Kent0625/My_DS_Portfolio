@@ -1,0 +1,31 @@
+name: Check E-Eye research book
+on:
+  push:
+    branches: [eeye-research-improvement-20261205]
+permissions:
+  contents: read
+concurrency:
+  group: eeye-research-book
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: /My_DS_Portfolio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g mystmd@1.15.0
+      - run: myst build --html
+      - run: cp -R interactive _build/html/
+      - run: |
+          for page in eeye-proposal eeye-data eeye-design eeye-results eeye-case-study; do
+            test -s "_build/html/$page/index.html" || test -s "_build/html/$page.html"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-book
+          path: _build/html
+          retention-days: 7
