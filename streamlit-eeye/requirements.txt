@@ -1,0 +1,5 @@
+streamlit
+torch==2.14.0
+numpy
+pandas
+opencv-python-headless
