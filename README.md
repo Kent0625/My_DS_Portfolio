@@ -53,4 +53,4 @@ Unit checks protect figure-source parsing and HTML escaping. They do not execute
 
 The existing GitHub Pages workflow still runs on `main`, derives `BASE_URL` and `SITE_ORIGIN` from the repository, and uploads `_build/html`. It now installs pinned tooling and runs typecheck, lint, tests, and the build before the same upload/deploy steps.
 
-This redesign does not itself publish or modify the Vercel application.
+The redesign is live at https://kent0625.github.io/My_DS_Portfolio/. The separate Vercel application was not modified.
