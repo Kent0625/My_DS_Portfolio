@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-labelledby="title desc">
+<title id="title">Most bills remain at First Reading</title>
+<desc id="desc">Reported historical proportions: First Reading 92.8%, Second Reading 2.75%, Approved 4.45%. Source: ML_FINAL_PROJECT README. These are not model scores.</desc>
+<rect width="760" height="420" fill="#f1f5f4"/>
+<g font-family="Verdana, sans-serif" fill="#15323e">
+<text x="40" y="47" font-size="20">Where the bills ended up</text>
+<text x="40" y="75" font-size="14" fill="#52676c">Historical status distribution / 15th–18th Congresses</text>
+<text x="40" y="126" font-size="17">First Reading</text><text x="716" y="126" font-size="18" text-anchor="end">92.8%</text><rect x="40" y="140" width="676" height="16" rx="2" fill="#dce5e1"/><rect x="40" y="140" width="627.328" height="16" rx="2" fill="#087b59"/><text x="40" y="211" font-size="17">Second Reading</text><text x="716" y="211" font-size="18" text-anchor="end">2.75%</text><rect x="40" y="225" width="676" height="16" rx="2" fill="#dce5e1"/><rect x="40" y="225" width="18.59" height="16" rx="2" fill="#496d80"/><text x="40" y="296" font-size="17">Approved</text><text x="716" y="296" font-size="18" text-anchor="end">4.45%</text><rect x="40" y="310" width="676" height="16" rx="2" fill="#dce5e1"/><rect x="40" y="310" width="30.082000000000004" height="16" rx="2" fill="#496d80"/>
+<text x="40" y="382" font-size="14" fill="#52676c">Dataset proportions, not prediction accuracy.</text>
+</g></svg>
