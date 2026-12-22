@@ -5,6 +5,4 @@ __pycache__/
 .DS_Store
 .claude/
 agent/
-node_modules/
-.myst/
 

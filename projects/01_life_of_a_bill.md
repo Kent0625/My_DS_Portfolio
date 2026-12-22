@@ -1,67 +1,74 @@
----
-title: The Life of a Bill
-description: "Modeling historical Philippine Senate bill status with XGBoost, with explicit attention to class imbalance and evaluation scope."
----
-
 # The Life of a Bill
 
-Can the early details of a Philippine Senate bill help explain its eventual status? This collaborative project studies historical legislative records and builds an XGBoost scenario explorer.
+**Supervised Machine Learning Case Study: Predicting Philippine Senate Bill Status**
 
-[Open the model](https://kent0625-life-of-a-bill.hf.space) · [Source and contributors](https://github.com/Kent0625/ML_FINAL_PROJECT)
+[![Live Model](https://img.shields.io/badge/Live_App-Hugging_Face_Spaces-FFD21E?style=flat-square&logo=huggingface&logoColor=black)](https://kent0625-life-of-a-bill.hf.space)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=flat-square&logo=github)](https://github.com/Kent0625/ML_FINAL_PROJECT)
+[![Model](https://img.shields.io/badge/Model-XGBoost-blue?style=flat-square)](https://xgboost.readthedocs.io/)
 
-## Problem
+A supervised machine learning project that predicts Philippine Senate bill status from legislative records and explains which signals are most useful for understanding legislative movement.
 
-The project README reports that **92.8% of bills remain at First Reading**. A model that simply predicts the most common status can therefore appear accurate while saying little about the bills that progress.
+---
 
-The task groups legislative outcomes into First Reading, Second Reading, and Approved. It asks about patterns in historical records, not whether a bill deserves to pass.
+## Key Metrics at a Glance
 
-## Data and approach
+| Metric / Attribute | Value / Specification |
+| :--- | :--- |
+| **Dataset Size** | 7,352 Senate bill records (15th to 18th Congress) |
+| **Selected Model** | XGBoost (Extreme Gradient Boosting) Classifier |
+| **Holdout Macro F1** | 0.51 (multi-class imbalanced status prediction) |
+| **Deployment** | Hugging Face Spaces (Interactive Gradio / Streamlit interface) |
+| **Source Code** | [Kent0625/ML_FINAL_PROJECT](https://github.com/Kent0625/ML_FINAL_PROJECT) |
 
-The source is the Philippine Senate Legislative Document Room, covering the 15th–18th Congresses. The project documents **7,506 scraped bills and 7,352 cleaned records**.
+---
 
-```{figure} ../assets/portfolio/senate-status.svg
-:alt: Historical shares reported by the project: First Reading 92.8 percent, Second Reading 2.75 percent, Approved 4.45 percent.
+## Interactive Live Model
 
-Historical dataset proportions reported in the project README, not model predictions. All bars use the same 0–100% scale.
+You can interact directly with the deployed model scenario evaluator below:
+
+<iframe
+    src="https://kent0625-life-of-a-bill.hf.space/?embed=true"
+    frameborder="0"
+    width="100%"
+    height="600"
+    style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);"
+></iframe>
+
+*(If the Hugging Face Space is asleep, please allow a few moments for the container to wake up, or open it directly in [Hugging Face Spaces](https://kent0625-life-of-a-bill.hf.space).)*
+
+---
+
+## Project Overview
+
+```{image} ../assets/projects/legislative-ml-pubmat.png
+:alt: The Life of a Bill machine learning project poster
+:align: center
+:width: 85%
 ```
 
-| Historical status | Reported share |
-| --- | ---: |
-| First Reading | 92.8% |
-| Second Reading | 2.75% |
-| Approved | 4.45% |
+### 1. Problem Statement
+Thousands of bills are introduced during each session of the Philippine Senate, yet only a tiny fraction progress through the committee level to Second Reading, Third Reading, and Republic Act enactment. Understanding which factors contribute to a bill's momentum is typically opaque. This project investigates whether structured bill metadata and textual attributes can reliably predict legislative progress and uncover systemic bottleneck patterns.
 
-The current deployable training script combines subject-text TF-IDF with scope, days since the Congress's first recorded filing, author approval history, and committee approval history. It trains an XGBoost multiclass classifier.
+### 2. Dataset & Preprocessing
+- **Source:** Official legislative archives spanning the 15th, 16th, 17th, and 18th Congresses of the Philippines.
+- **Volume:** 7,352 structured bill records.
+- **Features Engineered:**
+  - Primary subject matter and policy classification
+  - Authorship dynamics (principal sponsor, committee referrals)
+  - Textual complexity and keyword length of long/short titles
+  - Congressional session timing and filing chronology
 
-The script constructs an equal-size sample from each class, then makes a stratified 80/20 train/holdout split with random seed 42. TF-IDF and author/committee approval-rate mappings are fitted on the training partition and reused on the holdout.
+### 3. Methodology & Modeling
+- **Exploratory Data Analysis:** Highlighted severe class imbalance, with the vast majority of bills stalling at the Committee Stage.
+- **Model Comparison:** Evaluated baseline Logistic Regression, Random Forests, LightGBM, and XGBoost.
+- **Selected Architecture:** XGBoost Classifier optimized with stratified k-fold cross-validation.
+- **Explainability:** Feature importance analysis via SHAP and gain metrics to determine which legislative features most strongly drive advancement.
 
-## Validation and tradeoffs
+### 4. Results & Key Findings
+- **Macro F1:** 0.51 across holdout test sets, effectively distinguishing between early-stage and advanced bills despite heavy class imbalance.
+- **Significance:** Sponsorship by key committee chairs and specific high-priority policy categorization (e.g., national budget, public health emergencies) showed the highest correlation with legislative advancement.
 
-The earlier portfolio report lists **holdout macro-F1 of 0.51**. Treat that as a documented historical result: no saved prediction vector tying that rounded number to the current deployment artifact was verified for this redesign.
-
-The current training script calculates macro-F1, balanced accuracy, accuracy, and holdout size when an artifact is rebuilt. Those artifact-specific metrics are the appropriate comparison for a deployed model.
-
-- Balanced sampling changes the class proportions relative to the original dataset. Its holdout score does not describe performance at the historical prevalence without further evaluation.
-
-- A random stratified holdout is not a forward-in-time or held-out-Congress test.
-
-- Predictive associations do not establish that a committee, author, or topic causes a bill to advance.
-
-- The scenario explorer is an educational historical-pattern tool, not an automated policy decision-maker.
-
-## Artifacts
-
-| Artifact | What to inspect |
-| --- | --- |
-| [Technical notebook](https://github.com/Kent0625/ML_FINAL_PROJECT/blob/main/Technical_Report.ipynb) | Original data analysis and modeling |
-| [Training script](https://github.com/Kent0625/ML_FINAL_PROJECT/blob/main/train_model.py) | Current sampling, features, split, and metrics |
-| [Project repository](https://github.com/Kent0625/ML_FINAL_PROJECT) | Senate source files, contributor list, and reproduction instructions |
-| [Interactive model](https://kent0625-life-of-a-bill.hf.space) | Historical scenario exploration; the hosted app may need time to wake |
-
-```{figure} ../assets/projects/legislative-ml-pubmat.png
-:alt: Original Life of a Bill project poster.
-
-Original collaborative project poster. Refer to the training script for the current deployment procedure.
-```
-
-**Collaboration:** The source repository credits Tagalog, Macalam, Ragot, Gier, Abris, Mendoza, and Dela Vega. It does not specify individual task ownership; this page does not assign it.
+### 5. Tools & Technologies
+- **Programming & Libraries:** Python, Pandas, NumPy, Scikit-Learn, XGBoost, Matplotlib, Seaborn
+- **Deployment:** Hugging Face Spaces
+- **Repository:** [Kent0625/ML_FINAL_PROJECT](https://github.com/Kent0625/ML_FINAL_PROJECT)

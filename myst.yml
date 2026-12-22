@@ -1,26 +1,21 @@
 version: 1
 project:
   title: "Data Science Portfolio"
-  description: "Applied data science by Kent John Macalam: inspect the methods, evidence, and limitations behind five selected projects."
-  thumbnail: figures/sunspot-outlook.png
   authors:
     - name: "Kent John U. Macalam"
   toc:
     - file: intro.md
-    - title: "Selected work"
+    - title: "Featured Projects"
       children:
         - file: projects/sunspot-forecast.md
-        - file: final-project/eeye-case-study.md
         - file: projects/01_life_of_a_bill.md
-        - file: projects/03_smartrip_cdo.md
-        - file: projects/05_weight_space_programming.md
-    - file: research.md
-      title: "Research & notebooks"
-      children:
         - file: projects/02_from_farm_to_cup.md
+        - file: projects/03_smartrip_cdo.md
         - file: projects/04_us_diabetes_3d_choropleth.md
-    - file: about.md
-    - title: "E-Eye research record"
+    - title: "Blog Posts"
+      children:
+        - file: projects/05_weight_space_programming.md
+    - title: "Deep Learning Final Project"
       children:
         - file: final-project/eeye-proposal.md
           title: "Phase 1 · Project proposal"
@@ -30,10 +25,13 @@ project:
           title: "Phase 3 · Model design and initial experiments"
         - file: final-project/eeye-results.md
           title: "Phase 4 · Results and discussion"
-        - file: final-project/eeye_part3.ipynb
-          title: "Executed capstone notebook"
-        - file: final-project/research/research_review.ipynb
-          title: "CNN–MLP research notebook"
+        - file: final-project/eeye-case-study.md
+          title: "Phase 5 · Final report"
+          children:
+            - file: final-project/eeye_part3.ipynb
+              title: "Executed capstone notebook"
+            - file: final-project/research/research_review.ipynb
+              title: "CNN–MLP research notebook"
     - title: "Laboratory Activities"
       children:
         - file: projects/cnn-schedules.md
@@ -52,17 +50,7 @@ project:
 site:
   template: book-theme
   title: "Kent John Macalam | Data Science Portfolio"
-  nav:
-    - title: Work
-      url: /index.html
-    - title: Research & notebooks
-      url: /research
-    - title: About
-      url: /about
-  actions:
-    - title: Résumé
-      url: https://raw.githubusercontent.com/Kent0625/My_DS_Portfolio/main/assets/documents/Kent_John_Macalam_RESUME.pdf
   options:
-    style: assets/portfolio.css
+    style: assets/custom.css
     favicon: assets/favicon.svg
     logo_text: "Kent John Macalam"
