@@ -38,7 +38,7 @@ MyST book theme remains the publishing platform. Typed content and reusable buil
 
 ## Status
 
-Implemented, pushed to `main`, and deployed to GitHub Pages on 2026-12-22 (workflow run [50936958156](https://github.com/Kent0625/My_DS_Portfolio/actions/runs/50936958156)). No Vercel settings were changed.
+Implementation complete at the source and production-build level on 2026-12-22. No deployment or public push has occurred.
 
 ## Verification
 
@@ -51,8 +51,6 @@ Implemented, pushed to `main`, and deployed to GitHub Pages on 2026-12-22 (workf
 - `bun run build`: pass in MyST strict mode; 26 pages, 532 local links, 92 local assets, 25 preserved routes, and interactive sunspot data byte parity.
 
 - Production-style preview: HTTP 200 for `/`, `/My_DS_Portfolio/`, `/about`, `/research`, `/sunspot-forecast`, the sunspot explorer, `sitemap.xml`, and the résumé PDF.
-
-- Live GitHub Pages deployment: HTTP 200 for the homepage, all five study routes, about, research, the interactive sunspot explorer, theme CSS, all homepage images and local links, sitemap, and robots. The live homepage shows the generated design, five study links, and no legacy bento chrome.
 
 - Key external targets returned HTTP 200/206: GitHub source repositories, Hugging Face demos, résumé raw file, Vercel portfolio, and the current GitHub Pages site. LinkedIn returned a bot-challenge status (999), so its public rendering was not verified.
 
